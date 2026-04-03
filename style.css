@@ -1,0 +1,89 @@
+/* Overall layout */
+body {
+    font-family: system-ui, sans-serif;
+    max-width: 60rem;
+    margin: 3rem auto;
+    padding: 0 1rem;
+    line-height: 1.6;
+    color: #222;
+    background: #fafafa;
+}
+
+/* Title */
+.title {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #111;
+}
+
+/* Overview section */
+.overview {
+    margin-bottom: 3rem;
+}
+
+.overview p {
+    margin: 0 0 1rem 0;
+}
+
+/* Function blocks */
+.function {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+
+/* Function title */
+.function h2 {
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #222;
+}
+
+.function h2 em {
+    color: #888;
+}
+
+/* Function description paragraphs */
+.function p {
+    margin: 0 0 1rem 0;
+}
+
+/* Declaration block */
+.function code {
+    display: block;
+    background: #f5f5f5;
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    font-family: ui-monospace, monospace;
+    font-size: 0.95rem;
+    margin-bottom: 1rem;
+    white-space: pre;
+}
+
+/* Parameter list */
+.function dl {
+    margin: 0 0 1rem 0;
+}
+
+.function dt {
+    font-weight: 600;
+    margin-top: 0.5rem;
+}
+
+.function dd {
+    margin: 0 0 0.5rem 1rem;
+    color: #444;
+}
+
+/* Returns line */
+.function .returns {
+    font-style: italic;
+    color: #333;
+}
+
