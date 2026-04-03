@@ -4,7 +4,7 @@ html_header() {
     echo "<!DOCTYPE html>"
     echo "<html>"
     echo "<head>"
-    echo "<meta charset="utf-8">"
+    echo "<meta charset='utf-8'>"
     echo "<link rel='stylesheet' href='style.css'>"
     echo "<title>Documentation</title>"
     echo "</head>"
@@ -17,13 +17,13 @@ html_footer() {
 }
 
 
-extract_module_title() { head -n 1 <$1 | cut -d' ' -f2- ; }
+extract_module_title() { head -n 1 <"$1" | cut -d' ' -f2- ; }
 
 extract_module_overview() {
     overview=$(mktemp)
-    tail -n+3 $1 > ${overview}
+    tail -n+3 "$1" > "${overview}"
 
-    while read line; do
+    while read -r line; do
         case "${line}" in
             //!)
                 printf "\n"
@@ -35,7 +35,7 @@ extract_module_overview() {
                 return
                 ;;
         esac
-    done < ${overview}
+    done < "${overview}"
 }
 
 extract_functions() {
@@ -45,43 +45,43 @@ extract_functions() {
     return_tmp=$(mktemp)
     decl_tmp=$(mktemp)
 
-    while read line; do
-        case "$line" in
+    while read -r line; do
+        case "${line}" in
             "///")
                 printf "\n" >> "${doc_tmp}"
                 ;;
             "/// @param"*)
-                printf "%s\n" "${line#/// @param }" >> "$params_tmp"
+                printf "%s\n" "${line#/// @param }" >> "${params_tmp}"
                 ;;
             "/// @return"*)
-                printf "%s\n" "${line#/// @return }" >> "$return_tmp"
+                printf "%s\n" "${line#/// @return }" >> "${return_tmp}"
                 ;;
             "/// @decl"*)
-                printf "%s\n" "${line#/// @decl }" >> "$decl_tmp"
+                printf "%s\n" "${line#/// @decl }" >> "${decl_tmp}"
                 ;;
             "///"*)
-                if [ "$in_doc" -eq 0 ]; then
+                if [ "${in_doc}" -eq 0 ]; then
                     in_doc=1
-                    : > "$doc_tmp"
+                    : > "${doc_tmp}"
                 fi
-                printf "%s\n" "${line#/// }" >> "$doc_tmp"
+                printf "%s\n" "${line#/// }" >> "${doc_tmp}"
                 ;;
             *)
-                if [ "$in_doc" -eq 1 ]; then
+                if [ "${in_doc}" -eq 1 ]; then
                     # If we haven't overriden the declaration, we read it now.
-                    [ -z "$(cat ${decl_tmp})" ] && printf "%s\n" "$line" > "$decl_tmp"
+                    [ -z "$(cat "${decl_tmp}" || true)" ] && printf "%s\n" "${line}" > "${decl_tmp}"
 
                     # Emit a record
                     printf "DOC:\n"
-                    cat "$doc_tmp"
+                    cat "${doc_tmp}"
                     printf "PARAMS:\n"
-                    cat "$params_tmp"
-                    if [ -n "$(cat "${return_tmp}")" ]; then
+                    cat "${params_tmp}"
+                    if [ -n "$(cat "${return_tmp}" || true)" ]; then
                         printf "RETURNS:\n"
-                        cat "$return_tmp"
+                        cat "${return_tmp}"
                     fi
                     printf "DECL:\n"
-                    cat "$decl_tmp"
+                    cat "${decl_tmp}"
                     printf -- "---\n"
 
                     in_doc=0
@@ -96,13 +96,13 @@ extract_functions() {
 }
 
 render_title() {
-    echo "<h1 class='title'>$(cat "$1")</h1>"
+    echo "<h1 class='title'>$(cat "$1" || true)</h1>"
 }
 
 render_overview() {
     echo "<div class='overview'>"
     echo "<p>"
-    cat "$1" | sed -E 's/^$/<\/p>\n<p>/g'
+    sed -E 's/^$/<\/p>\n<p>/g' "$1"
     echo "</p>"
     echo "</div>"
 }
@@ -114,8 +114,8 @@ render_functions() {
     returns=""
     mode=""
 
-    while read line; do
-        case "$line" in
+    while read -r line; do
+        case "${line}" in
             DOC:)
                 mode="doc"
                 ;;
@@ -130,7 +130,7 @@ render_functions() {
                 ;;
             ---)
                 echo "<div class='function'>"
-                echo "$echo ${decl}" | sed -E 's/(\w+) (.*)\(.*/<h2><em>\1<\/em> \2<\/h2>/'
+                echo "${decl}" | sed -E 's/(\w+) (.*)\(.*/<h2><em>\1<\/em> \2<\/h2>/'
                 echo "<p>${doc}</p>" | sed -E 's/^$/<\/p>\n<p>/g'
                 echo "<code>${decl}</code>"
                 echo "<dl>${params}</dl>" | sed -E 's/(\w+) (.*)/<dt>\1<\/dt><dd>\2<\/dd>/'
@@ -143,11 +143,12 @@ render_functions() {
                 returns=""
                 ;;
             *)
-                case "$mode" in
+                case "${mode}" in
                     doc)  doc="${doc}${line}\n" ;;
-                    decl) decl="${decl}$line" ;;
+                    decl) decl="${decl}${line}" ;;
                     params) params="${params}${line}\n" ;;
                     returns) returns="${returns}${line}" ;;
+                    *) ;;
                 esac
                 ;;
         esac
@@ -156,15 +157,15 @@ render_functions() {
 
 main() {
     header=$(find "$1" -name "*.h" | head -n 1)
-    [ -z "$header" ] && echo "error: not a module" >&2 && exit 1
+    [ -z "${header}" ] && echo "error: not a module" >&2 && exit 1
 
     # Extract title, overview and functions.
     mod_title=$(mktemp)
     mod_overview=$(mktemp)
     functions=$(mktemp)
-    extract_module_title "$header" > "$mod_title"
-    extract_module_overview "$header" > "$mod_overview"
-    extract_functions "$header" > "$functions"
+    extract_module_title "${header}" > "${mod_title}"
+    extract_module_overview "${header}" > "${mod_overview}"
+    extract_functions "${header}" > "${functions}"
 
     # Render HTML page.
     html_header
